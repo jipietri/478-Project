@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rent Squeeze — What Do You Need to Earn to Live Where You Work?</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="viz-root">
+
+  <header class="hero">
+    <p class="kicker">CSE 478 · Sophia Marinova &amp; Jose Pietri · work in progress</p>
+    <h1>The Rent Squeeze</h1>
+    <p class="dek">What do you need to earn to live where you work?</p>
+  </header>
+
+  <!-- Chapter 1: Hook -->
+  <section class="chapter" id="ch-hook">
+    <h2><span class="num">1</span> A Phoenix renter and the 30% rule</h2>
+    <p>Housing is “affordable” when it costs no more than 30% of income. Renters who pay more than that are <em>rent-burdened</em>.</p>
+    <div class="tiles" id="hook-tiles"></div>
+    <p class="note" id="hook-note"></p>
+  </section>
+
+  <!-- Chapter 2: Growth gap -->
+  <section class="chapter" id="ch-slope">
+    <h2><span class="num">2</span> In 27 of the 49 largest metros, rent grew faster than renters’ incomes</h2>
+    <p>Each line is one of the largest U.S. rental markets (49 of Zillow’s top 50 have complete data). The left end is how much typical asking rent rose from 2015 to 2024. The right end is how much the median renter household’s income rose. A line that falls left to right means rent outpaced income.</p>
+    <div class="legend" id="slope-legend"></div>
+    <div class="chart" id="slope"></div>
+  </section>
+
+  <!-- Chapter 3: Geography -->
+  <section class="chapter" id="ch-map">
+    <h2><span class="num">3</span> Where renters are burdened</h2>
+    <p>Share of renter households paying 30% or more of income on rent, by metro area. Drag the slider to move through time; click a metro to follow it in the next chapter.</p>
+    <div class="controls">
+      <label for="year">Year <strong id="year-label">2024</strong></label>
+      <input type="range" id="year" min="2015" max="2024" step="1" value="2024">
+      <span class="gap-msg" id="gap-msg" hidden>No 2020 ACS 1-year estimates were released (pandemic data collection). The map shows a gap.</span>
+    </div>
+    <div class="chart" id="map"></div>
+    <div class="legend" id="map-legend"></div>
+  </section>
+
+  <!-- Chapter 4: Trajectories (scrollytelling) -->
+  <section class="chapter" id="ch-traj">
+    <h2><span class="num">4</span> Each metro’s path through income–rent space</h2>
+    <div class="scrolly">
+      <div class="sticky"><div class="chart" id="scatter"></div></div>
+      <div class="steps">
+        <div class="step" data-step="0"><p>The x-axis is the median income of renter households; the y-axis is a year of typical asking rent (Zillow ZORI × 12). The dashed line is the 30% rule: above it, the typical new lease costs more than 30% of the typical renter’s income.</p></div>
+        <div class="step" data-step="1"><p><strong>Phoenix</strong> started 2015 just <em>below</em> the line: a year of typical rent was 29% of the median renter’s income. Rent then rose faster than income, and by 2024 Phoenix had crossed it (31%).</p></div>
+        <div class="step" data-step="2"><p>The expensive coasts look different. <strong>San Francisco</strong> and <strong>San Jose</strong> are still above the line, but incomes grew faster than rent, so their paths moved <em>toward</em> it (SF: 45% → 37%).</p></div>
+        <div class="step" data-step="3"><p>Sun Belt metros moved the other way, <em>away</em> from the line: <br> <strong>Tampa</strong>: 35% → 42% <br> <strong>Las Vegas</strong>: 32% → 37% <br> <strong>Atlanta</strong>: 31% → 34% <br> Hover any path to compare.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- <footer class="sources">
+    Sources: Zillow Observed Rent Index (ZORI, smoothed, all homes + multifamily, metro); U.S. Census Bureau ACS 1-year tables B25064, B25070, B25119; Census 2024 Gazetteer and cartographic boundary files.
+  </footer> -->
+
+  <div class="tooltip" id="tip" role="tooltip"></div>
+</main>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="/main.js"></script>
+</body>
+</html>
