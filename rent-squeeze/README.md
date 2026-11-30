@@ -9,16 +9,19 @@ Serve the folder over HTTP (d3.json can't load from file://):
     python3 -m http.server 8000
     # open http://localhost:8000
 
+Or open the repository folder in VS Code and click "Go Live" (Live Server). The repo-root `index.html` redirects to `rent-squeeze/index.html`, and all asset paths are relative, so it works whether Live Server is started at the repo root or inside `rent-squeeze/`.
+
 ## Chapters
 1. Hook: Phoenix stat tiles and the 30% rule
 2. Growth gap: slope chart of rent vs. renter-income growth, 2015 → 2024 (hover)
 3. Geography: choropleth of rent-burdened share (year slider, hover, click to select a metro)
 4. Trajectories: connected scatterplot with scroll steps (hover)
+4b. Innovative view: each trajectory shrinks into a glyph that flies to its metro on the map (toggle; plays once on scroll; hover; click to select)
 5. Real jobs: wages of four jobs vs. income needed in a chosen metro, plus a diverging affordability-gap chart across the 49 largest markets (metro picker, job chips, click a row to select)
 6. Budget: EPI one-adult budget treemap, Phoenix vs. San Francisco (animated toggle)
 7. Close: pick one of 20 well-known cities and a job, or type a salary, to get a personal answer
 
-A selected metro is shared across the map, scatter, jobs charts and closer.
+A selected metro is shared across the map, scatter, glyphs, jobs charts and closer. Linked data sources are at the bottom of the page.
 
 ## Files
 - `index.html`, `style.css`, `main.js`: the page and all charts

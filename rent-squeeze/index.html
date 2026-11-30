@@ -59,6 +59,22 @@
     </div>
   </section>
 
+  <!-- Chapter 4b: Innovative view, trajectory glyph morph -->
+  <section class="chapter" id="ch-morph">
+    <h2><span class="num">4b</span> From paths to places</h2>
+    <p>The paths above show <em>how</em> each metro changed but not <em>where</em> it is. Here every path shrinks into a small glyph and flies to its metro on the map. In a glyph, right is renter income growth and up is rent growth, both measured from 2015. The grey tick shows equal growth: a glyph <em>steeper</em> than its tick means rent outpaced income. Color is the 2024 share of renters who are rent-burdened.</p>
+    <div class="controls" role="group" aria-label="View">
+      <div class="seg" id="morph-toggle">
+        <button type="button" data-mode="scatter" aria-pressed="true">Income–rent paths</button>
+        <button type="button" data-mode="map" aria-pressed="false">Glyphs on the map</button>
+      </div>
+      <span class="hint">Hover a glyph for values; click to select that metro.</span>
+    </div>
+    <div class="chart" id="morph"></div>
+    <div class="legend" id="morph-legend"></div>
+    <p class="takeaway">Glyphs steeper than their ticks cluster in Florida, the Southeast, Arizona, Nevada and inland California, but also in New England (Providence, Hartford). Flat glyphs, where income outran rent, line the Pacific coast and the Northeast corridor.</p>
+  </section>
+
   <!-- Chapter 5: Real jobs -->
   <section class="chapter" id="ch-jobs">
     <h2><span class="num">5</span> Can a teacher, nurse, retail worker or software developer afford it?</h2>
@@ -108,6 +124,18 @@
     <div class="answer" id="close-answer" aria-live="polite"></div>
     <div class="chart" id="gauge"></div>
   </section>
+
+  <footer class="chapter data-sources">
+    <h2>Data sources</h2>
+    <ul>
+      <li><a href="https://www.zillow.com/research/data/">Zillow Observed Rent Index (ZORI)</a>, metro, smoothed, all homes plus multifamily, 2015–2024</li>
+      <li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/">U.S. Census Bureau, American Community Survey 1-year</a>, tables B25064, B25070, B25119</li>
+      <li><a href="https://www.bls.gov/oes/tables.htm">BLS Occupational Employment and Wage Statistics</a>, May 2024 metropolitan file</li>
+      <li><a href="https://www.epi.org/resources/budget/">Economic Policy Institute Family Budget Calculator</a>, 2026 release</li>
+      <li><a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">Census 2024 Gazetteer</a> and <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">cartographic boundary files</a></li>
+      <li><a href="https://www.jchs.harvard.edu/americas-rental-housing-2024">Harvard Joint Center for Housing Studies, America’s Rental Housing</a></li>
+    </ul>
+  </footer>
 
   <div class="tooltip" id="tip" role="tooltip"></div>
 </main>
