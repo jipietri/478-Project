@@ -135,18 +135,22 @@ function map(burden, cbsaTopo, stateTopo, onSelect) {
   const cbsas = topojson.feature(cbsaTopo, Object.values(cbsaTopo.objects)[0]);
   const proj = d3.geoIdentity().reflectY(true).fitSize([W, H - 10], states);
   const path = d3.geoPath(proj);
-  const ramp = GLYPH_COLORS, color = burdenColor;
+  const ramp = GLYPH_COLORS;
+  // smooth blend through the same four burden colors (legend keeps the four named steps)
+  const color = d3.scaleLinear().domain([.42, .48, .52, .56, .62]).range(['#1f8a4c', '#2e9e5b', '#f6d32d', '#f07c1b', '#d62f2f'])
+    .interpolate(d3.interpolateLab).clamp(true);
   svg.append('g').selectAll('path').data(states.features).join('path').attr('d', path)
     .attr('fill', '#2b2a27').attr('stroke', '#141413').attr('stroke-width', 1);
   const metros = svg.append('g').selectAll('path').data(cbsas.features).join('path').attr('d', path)
-    .attr('stroke', '#1d1d1b').attr('stroke-width', .6).style('cursor', 'pointer');
+    .attr('stroke-width', .8).style('cursor', 'pointer');
   const sel = svg.append('path').attr('fill', 'none').attr('stroke', C.focus).attr('stroke-width', 2.5).attr('pointer-events', 'none');
   let year = 2024;
   const val = f => (burden[f.properties.GEOID] || {})[year];
   function render() {
     d3.select('#year-label').text(year);
     d3.select('#gap-msg').attr('hidden', year === 2020 ? null : true);
-    metros.transition().duration(300).attr('fill', f => { const v = val(f); return v == null ? '#3a3936' : color(v); });
+    metros.transition().duration(300).attr('fill', f => { const v = val(f); return v == null ? '#3a3936' : color(v); })
+      .attr('stroke', f => { const v = val(f); return v == null ? '#1d1d1b' : d3.color(color(v)).brighter(.6); });
     const f = cbsas.features.find(f => f.properties.GEOID === state.selected);
     sel.attr('d', f ? path(f) : null);
   }
