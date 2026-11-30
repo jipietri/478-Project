@@ -16,7 +16,7 @@ Or open the repository folder in VS Code and click "Go Live" (Live Server). `ind
 3. Geography: choropleth of rent-burdened share (year slider, hover, click to select a metro)
 4. Trajectories: connected scatterplot with scroll steps (hover)
 4b. Innovative view: each trajectory shrinks into a glyph that flies to its metro on the map (toggle; plays once on scroll; hover; click to select)
-5. Real jobs: wages of four jobs vs. income needed in a chosen metro, plus a diverging affordability-gap chart across the 49 largest markets (metro picker, job chips, click a row to select)
+5. Real jobs: diverging affordability-gap chart (median wage minus income needed) across the 49 largest markets for teachers, nurses, retail workers, software developers or all jobs (job toggle, hover, click a row to select)
 6. Budget: EPI one-adult budget treemap, Phoenix vs. San Francisco (animated toggle)
 7. Close: pick one of 20 well-known cities and a job, or type a salary, to get a personal answer
 
