@@ -97,7 +97,7 @@ function slope(data) {
     .attr('stroke-opacity', d => named.has(d.short.split(',')[0]) ? 1 : .35);
   lines.selectAll('circle').data(d => [[x0, d.rentG, d], [x1, d.incG, d]]).join('circle')
     .attr('cx', d => d[0]).attr('cy', d => y(d[1])).attr('r', 3).attr('fill', d => color(d[2]))
-    .attr('stroke', '#fcfcfb').attr('stroke-width', 1.5);
+    .attr('stroke', '#1d1d1b').attr('stroke-width', 1.5);
   // direct labels for named metros only (collision-avoided per side)
   const lab = (side) => {
     const key = side === 'L' ? 'rentG' : 'incG';
@@ -137,16 +137,16 @@ function map(burden, cbsaTopo, stateTopo, onSelect) {
   const path = d3.geoPath(proj);
   const ramp = GLYPH_COLORS, color = burdenColor;
   svg.append('g').selectAll('path').data(states.features).join('path').attr('d', path)
-    .attr('fill', '#f0efec').attr('stroke', '#fff').attr('stroke-width', 1);
+    .attr('fill', '#2b2a27').attr('stroke', '#141413').attr('stroke-width', 1);
   const metros = svg.append('g').selectAll('path').data(cbsas.features).join('path').attr('d', path)
-    .attr('stroke', '#fcfcfb').attr('stroke-width', .6).style('cursor', 'pointer');
+    .attr('stroke', '#1d1d1b').attr('stroke-width', .6).style('cursor', 'pointer');
   const sel = svg.append('path').attr('fill', 'none').attr('stroke', C.focus).attr('stroke-width', 2.5).attr('pointer-events', 'none');
   let year = 2024;
   const val = f => (burden[f.properties.GEOID] || {})[year];
   function render() {
     d3.select('#year-label').text(year);
     d3.select('#gap-msg').attr('hidden', year === 2020 ? null : true);
-    metros.transition().duration(300).attr('fill', f => { const v = val(f); return v == null ? '#e1e0d9' : color(v); });
+    metros.transition().duration(300).attr('fill', f => { const v = val(f); return v == null ? '#3a3936' : color(v); });
     const f = cbsas.features.find(f => f.properties.GEOID === state.selected);
     sel.attr('d', f ? path(f) : null);
   }
@@ -163,7 +163,7 @@ function map(burden, cbsaTopo, stateTopo, onSelect) {
   const labs = GLYPH_LABS;
   d3.select('#map-legend').html('<span>Renters paying ≥ 30% of income:</span>' +
     ramp.map((c, i) => `<span><i class="sw" style="background:${c};height:12px;width:22px"></i>${labs[i]}</span>`).join('') +
-    `<span><i class="sw" style="background:#e1e0d9;height:12px;width:22px"></i>No estimate</span>` +
+    `<span><i class="sw" style="background:#3a3936;height:12px;width:22px"></i>No estimate</span>` +
     `<span><i class="sw" style="background:none;border:2.5px solid ${C.focus};height:12px;width:22px"></i>Selected</span>`);
   return { render };
 }
@@ -189,7 +189,7 @@ function scatter(data) {
     .attr('stroke', C.ink2).attr('stroke-dasharray', '6 4').attr('stroke-width', 1.5);
   svg.append('text').attr('class', 'lbl strong').attr('x', x(x1) - 4).attr('y', y(.3 * x1) + 16).attr('text-anchor', 'end').text('30% of income');
   svg.append('text').attr('class', 'lbl').attr('x', m.l + 8).attr('y', m.t + 12).text('Above the line: rent-burdened');
-  svg.append('defs').selectAll('marker').data([['a-muted', '#c3c2b7'], ['a-focus', C.focus]]).join('marker')
+  svg.append('defs').selectAll('marker').data([['a-muted', '#5d5b55'], ['a-focus', C.focus]]).join('marker')
     .attr('id', d => d[0]).attr('viewBox', '0 0 10 10').attr('refX', 6).attr('refY', 5).attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto')
     .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', d => d[1]);
   const line = d3.line().x(d => x(d.income)).y(d => y(d.rentYr));
@@ -214,9 +214,9 @@ function scatter(data) {
     const hi = new Set(hover ? [hover] : picked && step === 0 ? [picked] : STEPS[step]);
     paths.each(function (d) {
       const on = hi.has(d.cbsa), s = d3.select(this);
-      s.selectAll('.solid,.bridge,.tail').attr('stroke', on ? C.focus : '#c3c2b7').attr('stroke-width', on ? 2.5 : 1.2).attr('stroke-opacity', on ? 1 : (hi.size ? .45 : .8));
+      s.selectAll('.solid,.bridge,.tail').attr('stroke', on ? C.focus : '#5d5b55').attr('stroke-width', on ? 2.5 : 1.2).attr('stroke-opacity', on ? 1 : (hi.size ? .45 : .8));
       s.select('.tail').attr('marker-end', on ? 'url(#a-focus)' : 'url(#a-muted)');
-      s.select('.start').attr('fill', on ? C.focus : '#c3c2b7').attr('opacity', on ? 1 : .6);
+      s.select('.start').attr('fill', on ? C.focus : '#5d5b55').attr('opacity', on ? 1 : .6);
       s.select('.nm').attr('display', on ? null : 'none');
       if (on) s.raise();
     });
@@ -255,7 +255,7 @@ function morph(data, burden, cbsaTopo, stateTopo) {
 
   const mapLayer = svg.append('g').attr('class', 'm-map').attr('opacity', 0);
   mapLayer.append('g').selectAll('path').data(states.features).join('path').attr('d', geo)
-    .attr('fill', '#f0efec').attr('stroke', '#fff').attr('stroke-width', 1);
+    .attr('fill', '#2b2a27').attr('stroke', '#141413').attr('stroke-width', 1);
   const sctLayer = svg.append('g').attr('class', 'm-sct');
   sctLayer.append('g').attr('class', 'grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickSize(-(H - m.t - m.b)).tickFormat(''));
   sctLayer.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(''));
@@ -403,7 +403,7 @@ function budget(B, byCode) {
   const svg = d3.select('#treemap').append('svg').attr('viewBox', [0, 0, W, H]).attr('role', 'img')
     .attr('aria-label', 'Treemap of a one-adult household budget');
   const CAT = ['Housing', 'Transportation', 'Taxes', 'Other necessities', 'Health care', 'Food'];
-  const col = { 'Housing': '#eb6834', 'Transportation': '#9e9c93', 'Taxes': '#b9b7ae', 'Other necessities': '#d3d1c8', 'Health care': '#c7c5bb', 'Food': '#e4e2da' };
+  const col = { 'Housing': '#eb6834', 'Transportation': '#8a877f', 'Taxes': '#75736c', 'Other necessities': '#615f59', 'Health care': '#4f4e49', 'Food': '#403f3b' };
   const Tmax = d3.max(B.metros, d => d.total);
   const layouts = B.metros.map(mt => {
     const s = Math.sqrt(mt.total / Tmax), w = W * s, h = H * s;
@@ -464,7 +464,7 @@ function closer(metros, byCode) {
   const W = 960, H = 110, m = { l: 20, r: 20 };
   const svg = d3.select('#gauge').append('svg').attr('viewBox', [0, 0, W, H]);
   const x = d3.scaleLinear().range([m.l, W - m.r]);
-  svg.append('rect').attr('class', 'track').attr('x', m.l).attr('y', 40).attr('width', W - m.l - m.r).attr('height', 22).attr('rx', 11).attr('fill', '#f0efec');
+  svg.append('rect').attr('class', 'track').attr('x', m.l).attr('y', 40).attr('width', W - m.l - m.r).attr('height', 22).attr('rx', 11).attr('fill', '#2b2a27');
   const bar = svg.append('rect').attr('x', m.l).attr('y', 40).attr('height', 22).attr('rx', 11);
   const need = svg.append('line').attr('y1', 28).attr('y2', 74).attr('stroke', C.ink).attr('stroke-width', 2.5).attr('stroke-dasharray', '5 3');
   const needT = svg.append('text').attr('class', 'lbl strong').attr('y', 20);
