@@ -5,11 +5,10 @@ A D3 v7 scrollytelling data story: *What do you need to earn to live where you w
 ## Run
 Serve the folder over HTTP (d3.json can't load from file://):
 
-    cd rent-squeeze
     python3 -m http.server 8000
     # open http://localhost:8000
 
-Or open the repository folder in VS Code and click "Go Live" (Live Server). The repo-root `index.html` redirects to `rent-squeeze/index.html`, and all asset paths are relative, so it works whether Live Server is started at the repo root or inside `rent-squeeze/`.
+Or open the repository folder in VS Code and click "Go Live" (Live Server). `index.html` is at the repo root and all asset paths are relative.
 
 ## Chapters
 1. Hook: Phoenix stat tiles and the 30% rule
