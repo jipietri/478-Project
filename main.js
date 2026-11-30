@@ -18,6 +18,10 @@ const BURDEN_BINS = [.44, .48, .52, .56];
 const BURDEN_RAMP = ['#cde2fb', '#86b6ef', '#3987e5', '#1c5cab', '#0d366b'];
 const BURDEN_LABS = ['< 44%', '44–48%', '48–52%', '52–56%', '≥ 56%'];
 const burdenColor = d3.scaleThreshold().domain(BURDEN_BINS).range(BURDEN_RAMP);
+// distinct categories for the glyphs (Ch.4b): green → yellow → orange → red as the burden rises
+const GLYPH_BINS = [.48, .52, .56];
+const GLYPH_COLORS = ['#2e9e5b', '#e0b000', '#f07c1b', '#d62f2f'];
+const GLYPH_LABS = ['Less burdened (< 48%)', 'Moderately (48–52%)', 'Burdened (52–56%)', 'Very burdened (≥ 56%)'];
 const JOBS = [
   { key: 'teacher', label: 'Elementary school teacher', short: 'Teacher' },
   { key: 'nurse', label: 'Registered nurse', short: 'Nurse' },
@@ -251,7 +255,7 @@ function morph(data, burden, cbsaTopo, stateTopo) {
   const y = d3.scaleLinear().domain([8000, d3.max(all, d => d.rentYr) * 1.03]).nice().range([H - m.b, m.t]);
   const K = 46; // glyph px per +100% growth
   const b24 = d => (burden[d.cbsa] || {})['2024'];
-  const cls = d => BURDEN_BINS.filter(t => b24(d) >= t).length;
+  const cls = d => GLYPH_BINS.filter(t => b24(d) >= t).length;
 
   const mapLayer = svg.append('g').attr('class', 'm-map').attr('opacity', 0);
   mapLayer.append('g').selectAll('path').data(states.features).join('path').attr('d', geo)
@@ -268,7 +272,7 @@ function morph(data, burden, cbsaTopo, stateTopo) {
     .attr('stroke', C.ink2).attr('stroke-dasharray', '6 4').attr('stroke-width', 1.5);
   sctLayer.append('text').attr('class', 'lbl strong').attr('x', x(x1) - 4).attr('y', y(.3 * x1) + 16).attr('text-anchor', 'end').text('30% of income');
 
-  svg.append('defs').selectAll('marker').data(BURDEN_RAMP.concat([C.focus])).join('marker')
+  svg.append('defs').selectAll('marker').data(GLYPH_COLORS.concat([C.ink])).join('marker')
     .attr('id', (c, i) => 'mk' + i).attr('viewBox', '0 0 10 10').attr('refX', 5).attr('refY', 5)
     .attr('markerWidth', 4).attr('markerHeight', 4).attr('orient', 'auto')
     .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', c => c);
@@ -300,9 +304,9 @@ function morph(data, burden, cbsaTopo, stateTopo) {
     .text(d => d.short.split(/[-,/]/)[0]);
   let mode = 'scatter';
   function style() {
-    trails.attr('stroke', d => d.cbsa === state.selected ? C.focus : BURDEN_RAMP[d.cls])
+    trails.attr('stroke', d => d.cbsa === state.selected ? C.ink : GLYPH_COLORS[d.cls])
       .attr('stroke-width', d => d.cbsa === state.selected ? 3 : 2)
-      .attr('marker-end', d => `url(#mk${d.cbsa === state.selected ? 5 : d.cls})`);
+      .attr('marker-end', d => `url(#mk${d.cbsa === state.selected ? GLYPH_COLORS.length : d.cls})`);
     items.filter(d => d.cbsa === state.selected).raise();
     const LAB = new Set(['38060', '45300', '41860', '35620', '39300', '29820', '19100']);
     LAB.add(state.selected);
@@ -340,9 +344,10 @@ function morph(data, burden, cbsaTopo, stateTopo) {
   }), { threshold: 0.55 });
   io.observe(document.querySelector('#morph'));
   // legend with a worked glyph key
-  d3.select('#morph-legend').html('<span>2024 renters burdened:</span>' +
-    BURDEN_RAMP.map((c, i) => `<span><i class="sw" style="background:${c};height:4px;width:22px"></i>${BURDEN_LABS[i]}</span>`).join('') +
-    `<span class="glyph-key"><svg width="62" height="34" aria-hidden="true"><path d="M6,30L30,6" stroke="${C.muted}" stroke-width="1.2"/><path d="M6,30L14,16L20,4" stroke="${C.up}" stroke-width="2" fill="none"/><path d="M6,30L24,22L40,16" stroke="${C.down}" stroke-width="2" fill="none"/></svg>Grey tick = equal growth. Steeper (red) = rent outpaced income; flatter (blue) = income kept pace. Arrow points to 2024.</span>`);
+  d3.select('#morph-legend').html('<span>Renters burdened, 2024:</span>' +
+    GLYPH_COLORS.map((c, i) => `<span><i class="sw" style="background:${c};height:4px;width:22px"></i>${GLYPH_LABS[i]}</span>`).join('') +
+    `<span><i class="sw" style="background:${C.ink};height:4px;width:22px"></i>Selected metro</span>` +
+    `<span class="glyph-key"><svg width="62" height="34" aria-hidden="true"><path d="M6,30L30,6" stroke="${C.muted}" stroke-width="1.2"/><path d="M6,30L14,16L20,4" stroke="${C.ink2}" stroke-width="2" fill="none"/><path d="M6,30L24,22L40,16" stroke="${C.ink2}" stroke-width="2" fill="none" stroke-dasharray="4 2"/></svg>Grey tick = equal growth. Steeper than the tick = rent outpaced income; flatter = income kept pace. Arrow points to 2024.</span>`);
 }
 
 // ---------- Chapter 5: jobs vs. income needed ----------
