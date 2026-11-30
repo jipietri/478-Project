@@ -1,6 +1,6 @@
 # The Rent Squeeze (CSE 478 final project)
 
-A D3 v7 scrollytelling data story: *What do you need to earn to live where you work?*
+A D3 v7 data story told as a book, one page at a time (Next/Back buttons, arrow keys or swipe): *What do you need to earn to live where you work?*
 
 ## Run
 Serve the folder over HTTP (d3.json can't load from file://):
@@ -14,8 +14,8 @@ Or open the repository folder in VS Code and click "Go Live" (Live Server). `ind
 1. Hook: Phoenix stat tiles and the 30% rule
 2. Growth gap: slope chart of rent vs. renter-income growth, 2015 → 2024 (hover)
 3. Geography: choropleth of rent-burdened share (year slider, hover, click to select a metro)
-4. Trajectories: connected scatterplot with scroll steps (hover)
-4b. Innovative view: each trajectory shrinks into a glyph that flies to its metro on the map (toggle; plays once on scroll; hover; click to select)
+4. Trajectories: connected scatterplot with four step pages (hover)
+4b. Innovative view: each trajectory shrinks into a glyph that flies to its metro on the map (toggle; plays once when the page opens; hover; click to select)
 5. Real jobs: diverging affordability-gap chart (median wage minus income needed) across the 49 largest markets for teachers, nurses, retail workers, software developers or all jobs (job toggle, hover, click a row to select)
 6. Budget: EPI one-adult budget treemap, Phoenix vs. San Francisco (animated toggle)
 7. Close: pick one of 20 well-known cities and a job, or type a salary, to get a personal answer
