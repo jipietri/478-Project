@@ -172,7 +172,7 @@ function map(burden, cbsaTopo, stateTopo, onSelect) {
   return { render };
 }
 
-// ---------- Chapter 4: connected scatterplot with scroll steps ----------
+// ---------- Chapter 4: connected scatterplot with page steps ----------
 function scatter(data) {
   const W = 680, H = 560, m = { t: 20, r: 20, b: 46, l: 64 };
   const svg = d3.select('#scatter').append('svg').attr('viewBox', [0, 0, W, H]);
@@ -229,12 +229,11 @@ function scatter(data) {
     for (let i = 1; i < on.length; i++) on[i].yy = Math.max(on[i].yy, on[i - 1].yy + 13);
     on.forEach(o => paths.filter(d => d === o.d).select('.nm').attr('y', o.yy).attr('x', x(o.d.pts.at(-1).income) + 10));
   }
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { step = +e.target.dataset.step; d3.selectAll('.step').classed('active', function () { return this === e.target; }); draw(); }
-  }), { rootMargin: '-45% 0px -45% 0px' });
-  document.querySelectorAll('#ch-traj .step').forEach(el => io.observe(el));
-  d3.select('#ch-traj .step').classed('active', true);
-  draw();
+  // book.js turns the steps as pages and tells us which one is showing
+  const host = document.querySelector('#ch-traj');
+  const setStep = s => { step = s; d3.selectAll('#ch-traj .step').classed('active', (_, i) => i === s); draw(); };
+  host.addEventListener('book:step', e => setStep(e.detail.step));
+  setStep(+(host.dataset.step || 0));
   return { select(code) { picked = data.some(d => d.cbsa === code) ? code : null; draw(); }, setStep(s) { step = s; d3.selectAll('.step').classed('active', function () { return +this.dataset.step === s; }); draw(); } };
 }
 
@@ -338,11 +337,12 @@ function morph(data, burden, cbsaTopo, stateTopo) {
   d3.selectAll('#morph-toggle button').on('click', function () { setMode(this.dataset.mode); });
   bus.on('select.morph', () => style());
   setMode('scatter', false);
-  // play the morph once when the reader first reaches this chapter
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { io.disconnect(); setTimeout(() => { if (mode === 'scatter') setMode('map'); }, 700); }
-  }), { threshold: 0.55 });
-  io.observe(document.querySelector('#morph'));
+  // play the morph once, after the page turns to this chapter
+  const host = document.querySelector('#ch-morph');
+  let played = false;
+  const play = () => { if (played) return; played = true; setTimeout(() => { if (mode === 'scatter') setMode('map'); }, 1000); };
+  host.addEventListener('book:show', play);
+  if (host.classList.contains('current')) play();
   // legend with a worked glyph key
   d3.select('#morph-legend').html('<span>Renters burdened, 2024:</span>' +
     GLYPH_COLORS.map((c, i) => `<span><i class="sw" style="background:${c};height:4px;width:22px"></i>${GLYPH_LABS[i]}</span>`).join('') +
