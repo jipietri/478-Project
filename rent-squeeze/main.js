@@ -13,7 +13,7 @@ function showTip(ev, html) {
   tip.style('left', x + 'px').style('top', y + 'px');
 }
 const hideTip = () => tip.style('opacity', 0);
-// burden-share classes shared by the map (Ch.3) and the glyphs (Ch.4b)
+// burden-share classes for the map (Ch.3)
 const BURDEN_BINS = [.44, .48, .52, .56];
 const BURDEN_RAMP = ['#cde2fb', '#86b6ef', '#3987e5', '#1c5cab', '#0d366b'];
 const BURDEN_LABS = ['< 44%', '44–48%', '48–52%', '52–56%', '≥ 56%'];
@@ -49,11 +49,9 @@ Promise.all([
   slope(top50);
   const scatterApi = scatter(top50);
   const mapApi = map(burden, cbsaTopo, stateTopo, code => select(code, 'map'));
-  morph(top50, burden, cbsaTopo, stateTopo);
   jobs(metros, top50, byCode);
   budget(budgetData, byCode);
   closer(metros, byCode);
-  dataTable(top50, burden);
   bus.on('select.scatter', code => scatterApi.select(code));
   bus.on('select.map', code => mapApi.render());
 }).catch(err => {
@@ -72,7 +70,6 @@ function hook(phx) {
   ];
   d3.select('#hook-tiles').selectAll('.tile').data(tiles).join('div').attr('class', 'tile')
     .html(d => `<div class="lab">${d.lab}</div><div class="val">${d.val}</div><div class="sub">${d.sub}</div>`);
-  d3.select('#hook-note').text('2024 values. Rent: Zillow ZORI annual average. Income and burden: ACS 1-year, Phoenix-Mesa-Chandler metro.');
 }
 
 // ---------- Chapter 2: slope chart ----------
@@ -236,117 +233,6 @@ function scatter(data) {
   return { select(code) { picked = data.some(d => d.cbsa === code) ? code : null; draw(); }, setStep(s) { step = s; d3.selectAll('.step').classed('active', function () { return +this.dataset.step === s; }); draw(); } };
 }
 
-// ---------- Chapter 4b: trajectory glyphs morph from income–rent space to the map ----------
-function morph(data, burden, cbsaTopo, stateTopo) {
-  const W = 960, H = 600, m = { t: 20, r: 24, b: 46, l: 70 };
-  const svg = d3.select('#morph').append('svg').attr('viewBox', [0, 0, W, H])
-    .attr('role', 'img').attr('aria-label', 'Each large metro as a trajectory, shown either in income–rent space or as a glyph on a U.S. map');
-  const states = topojson.feature(stateTopo, Object.values(stateTopo.objects)[0]);
-  const cbsas = topojson.feature(cbsaTopo, Object.values(cbsaTopo.objects)[0]);
-  const proj = d3.geoIdentity().reflectY(true).fitExtent([[10, 10], [W - 10, H - 10]], states);
-  const geo = d3.geoPath(proj);
-  const centroid = new Map(cbsas.features.map(f => [f.properties.GEOID, geo.centroid(f)]));
-  // scatter frame (same encoding as Chapter 4)
-  data.forEach(d => { d.gp = d.years.filter(y => y.income && y.zori).map(y => ({ year: y.year, income: y.income, rentYr: y.zori * 12 })); });
-  const all = data.flatMap(d => d.gp);
-  const x = d3.scaleLinear().domain([25000, d3.max(all, d => d.income) * 1.03]).nice().range([m.l, W - m.r]);
-  const y = d3.scaleLinear().domain([8000, d3.max(all, d => d.rentYr) * 1.03]).nice().range([H - m.b, m.t]);
-  const K = 46; // glyph px per +100% growth
-  const b24 = d => (burden[d.cbsa] || {})['2024'];
-  const cls = d => BURDEN_BINS.filter(t => b24(d) >= t).length;
-
-  const mapLayer = svg.append('g').attr('class', 'm-map').attr('opacity', 0);
-  mapLayer.append('g').selectAll('path').data(states.features).join('path').attr('d', geo)
-    .attr('fill', '#f0efec').attr('stroke', '#fff').attr('stroke-width', 1);
-  const sctLayer = svg.append('g').attr('class', 'm-sct');
-  sctLayer.append('g').attr('class', 'grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickSize(-(H - m.t - m.b)).tickFormat(''));
-  sctLayer.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(''));
-  sctLayer.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat(fmtK));
-  sctLayer.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(fmtK));
-  sctLayer.append('text').attr('class', 'lbl').attr('x', W - m.r).attr('y', H - 8).attr('text-anchor', 'end').text('Median renter household income →');
-  sctLayer.append('text').attr('class', 'lbl').attr('transform', `translate(16,${m.t}) rotate(-90)`).attr('text-anchor', 'end').text('Typical asking rent per year →');
-  const [x0, x1] = x.domain();
-  sctLayer.append('line').attr('x1', x(x0)).attr('y1', y(.3 * x0)).attr('x2', x(x1)).attr('y2', y(.3 * x1))
-    .attr('stroke', C.ink2).attr('stroke-dasharray', '6 4').attr('stroke-width', 1.5);
-  sctLayer.append('text').attr('class', 'lbl strong').attr('x', x(x1) - 4).attr('y', y(.3 * x1) + 16).attr('text-anchor', 'end').text('30% of income');
-
-  svg.append('defs').selectAll('marker').data(BURDEN_RAMP.concat([C.focus])).join('marker')
-    .attr('id', (c, i) => 'mk' + i).attr('viewBox', '0 0 10 10').attr('refX', 5).attr('refY', 5)
-    .attr('markerWidth', 4).attr('markerHeight', 4).attr('orient', 'auto')
-    .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', c => c);
-
-  const line = d3.line();
-  const scatterPts = d => d.gp.map(p => [x(p.income), y(p.rentYr)]);
-  function glyphPts(d) {
-    const c = centroid.get(d.cbsa) || [x(d.gp.at(-1).income), y(d.gp.at(-1).rentYr)];
-    const a = d.gp[0], pts = d.gp.map(p => [K * (p.income / a.income - 1), -K * (p.rentYr / a.rentYr - 1)]);
-    const e = pts.at(-1), ox = c[0] - e[0] / 2, oy = c[1] - e[1] / 2; // centre the glyph on the metro
-    return pts.map(p => [p[0] + ox, p[1] + oy]);
-  }
-  function tickPts(d) { // equal-growth reference from the glyph's start, same length as the glyph's income growth
-    const g = glyphPts(d), s = g[0], len = Math.hypot(g.at(-1)[0] - s[0], g.at(-1)[1] - s[1]) * 0.9;
-    return [s, [s[0] + len / Math.SQRT2, s[1] - len / Math.SQRT2]];
-  }
-  data.forEach(d => { d.sPts = scatterPts(d); d.gPts = glyphPts(d); d.cls = cls(d); });
-  const order = data.slice().sort((a, b) => d3.ascending(a.gPts[0][0], b.gPts[0][0]));
-  const delay = new Map(order.map((d, i) => [d.cbsa, i * 18]));
-  const g = svg.append('g');
-  const items = g.selectAll('g.mg').data(data).join('g').attr('class', 'mg');
-  const ticks = items.append('path').attr('class', 'tick').attr('fill', 'none').attr('stroke', C.muted)
-    .attr('stroke-width', 1.2).attr('opacity', 0).attr('d', d => line(tickPts(d)));
-  const trails = items.append('path').attr('class', 'trail').attr('fill', 'none').attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
-    .attr('d', d => line(d.sPts));
-  const hit = items.append('path').attr('fill', 'none').attr('stroke', 'transparent').attr('stroke-width', 12)
-    .attr('d', d => line(d.sPts)).style('cursor', 'pointer');
-  const labels = items.append('text').attr('class', 'lbl strong').attr('text-anchor', 'middle').attr('opacity', 0)
-    .text(d => d.short.split(/[-,/]/)[0]);
-  let mode = 'scatter';
-  function style() {
-    trails.attr('stroke', d => d.cbsa === state.selected ? C.focus : BURDEN_RAMP[d.cls])
-      .attr('stroke-width', d => d.cbsa === state.selected ? 3 : 2)
-      .attr('marker-end', d => `url(#mk${d.cbsa === state.selected ? 5 : d.cls})`);
-    items.filter(d => d.cbsa === state.selected).raise();
-    const LAB = new Set(['38060', '45300', '41860', '35620', '39300', '29820', '19100']);
-    LAB.add(state.selected);
-    labels.attr('x', d => d3.mean(d.gPts, p => p[0])).attr('y', d => d3.min(d.gPts, p => p[1]) - 6)
-      .attr('opacity', d => mode === 'map' && LAB.has(d.cbsa) ? 1 : 0);
-  }
-  function setMode(next, animate = true) {
-    mode = next;
-    d3.selectAll('#morph-toggle button').attr('aria-pressed', function () { return this.dataset.mode === mode; });
-    const T = d => animate ? d3.transition().duration(1400).delay(delay.get(d.cbsa) || 0).ease(d3.easeCubicInOut) : d3.transition().duration(0);
-    const toMap = mode === 'map';
-    mapLayer.transition().duration(animate ? 900 : 0).attr('opacity', toMap ? 1 : 0);
-    sctLayer.transition().duration(animate ? 900 : 0).attr('opacity', toMap ? 0 : 1);
-    trails.each(function (d) { d3.select(this).transition(T(d)).attr('d', line(toMap ? d.gPts : d.sPts)); });
-    hit.attr('d', d => line(toMap ? d.gPts : d.sPts));
-    ticks.transition().duration(animate ? 600 : 0).delay(toMap && animate ? 1600 : 0).attr('opacity', toMap ? 0.9 : 0);
-    labels.interrupt();
-    style();
-    labels.attr('opacity', 0).transition().duration(400).delay(toMap && animate ? 1800 : 0)
-      .attr('opacity', function (d) { return toMap && (['38060', '45300', '41860', '35620', '39300', '29820', '19100'].includes(d.cbsa) || d.cbsa === state.selected) ? 1 : 0; });
-  }
-  hit.on('mousemove', (ev, d) => {
-    const a = d.gp[0], b = d.gp.at(-1), rg = b.rentYr / a.rentYr - 1, ig = b.income / a.income - 1;
-    trails.attr('opacity', o => o === d ? 1 : 0.35);
-    showTip(ev, `<b>${d.name}</b><br><span class="r">Rent ${fmtSgn(rg)} vs. renter income ${fmtSgn(ig)} (2015 → 2024)` +
-      `<br>${rg > ig ? 'Rent outpaced income' : 'Income kept pace'}<br>${b24(d) != null ? fmtPct(b24(d)) + ' of renters burdened in 2024' : ''}</span>`);
-  }).on('mouseleave', () => { trails.attr('opacity', 1); hideTip(); })
-    .on('click', (ev, d) => select(d.cbsa, 'morph'));
-  d3.selectAll('#morph-toggle button').on('click', function () { setMode(this.dataset.mode); });
-  bus.on('select.morph', () => style());
-  setMode('scatter', false);
-  // play the morph once when the reader first reaches this chapter
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { io.disconnect(); setTimeout(() => { if (mode === 'scatter') setMode('map'); }, 700); }
-  }), { threshold: 0.55 });
-  io.observe(document.querySelector('#morph'));
-  // legend with a worked glyph key
-  d3.select('#morph-legend').html('<span>2024 renters burdened:</span>' +
-    BURDEN_RAMP.map((c, i) => `<span><i class="sw" style="background:${c};height:4px;width:22px"></i>${BURDEN_LABS[i]}</span>`).join('') +
-    `<span class="glyph-key"><svg width="62" height="34" aria-hidden="true"><path d="M6,30L30,6" stroke="${C.muted}" stroke-width="1.2"/><path d="M6,30L14,16L20,4" stroke="${C.up}" stroke-width="2" fill="none"/><path d="M6,30L24,22L40,16" stroke="${C.down}" stroke-width="2" fill="none"/></svg>Grey tick = equal growth. Steeper (red) = rent outpaced income; flatter (blue) = income kept pace. Arrow points to 2024.</span>`);
-}
-
 // ---------- Chapter 5: jobs vs. income needed ----------
 function jobs(metros, top50, byCode) {
   const sorted = metros.slice().sort((a, b) => d3.ascending(a.short, b.short));
@@ -487,7 +373,7 @@ function budget(B, byCode) {
     d3.select('#budget-side').html(
       `<div class="big">${fmtUSD(mt.total)}<span>/yr</span></div><div class="cap">for one adult to live modestly in ${mt.name} (${fmtUSD(mt.total / 12)} a month)</div>` +
       `<div class="kv"><span>Housing</span><b>${fmtUSD(mt.items.Housing / 12)}/mo · ${fmtPct(mt.items.Housing / mt.total)}</b></div>` +
-      `<div class="kv"><span>Median wage, all jobs (BLS)</span><b>${fmtUSD(wage)}</b></div>` +
+      `<div class="kv"><span>Median wage, all jobs</span><b>${fmtUSD(wage)}</b></div>` +
       `<div class="kv"><span>Shortfall for the median worker</span><b style="color:${C.up}">${fmtUSD(mt.total - wage)}</b></div>` +
       `<p class="note">Housing takes about the same share in both metros (${fmtPct(B.metros[0].items.Housing / B.metros[0].total)} vs. ${fmtPct(B.metros[1].items.Housing / B.metros[1].total)}), but every category costs more in San Francisco, and taxes rise fastest. In both places the median worker earns less than a single adult’s basic budget.</p>`);
   }
@@ -496,8 +382,12 @@ function budget(B, byCode) {
 }
 
 // ---------- Chapter 7: pick your metro and job ----------
+// a short list of well-known cities keeps the picker simple
+const CLOSE_CITIES = ['35620', '31080', '16980', '26420', '38060', '37980', '41740', '19100', '12420', '41860',
+  '42660', '19740', '47900', '14460', '34980', '29820', '38900', '12060', '33100', '45300'];
 function closer(metros, byCode) {
-  const sorted = metros.slice().sort((a, b) => d3.ascending(a.short, b.short));
+  const sorted = CLOSE_CITIES.map(c => byCode.get(c)).sort((a, b) => d3.ascending(a.short, b.short));
+  metros = sorted;
   const ms = d3.select('#close-metro');
   ms.selectAll('option').data(sorted).join('option').attr('value', d => d.cbsa).text(d => d.short);
   ms.property('value', state.selected);
@@ -529,7 +419,7 @@ function closer(metros, byCode) {
       const n = metros.filter(o => (jk === 'custom' ? wage : o.wage[jk]) >= o.need).length, nn = metros.filter(o => jk === 'custom' || o.wage[jk]).length;
       html += `<p class="verdict ${gap >= 0 ? 'ok' : 'short'}">${who} ${gap >= 0 ? `would have <b>${fmtUSD(gap)}</b> to spare` : `would fall <b>${fmtUSD(-gap)}</b> short`}.</p>` +
         `<p>30% of that income covers ${fmtUSD(afford)} a month in rent; the typical asking rent in 2024 was ${fmtUSD(rent)}. ` +
-        `${jk === 'custom' ? 'That salary' : 'That job'} clears the bar in <b>${n} of ${nn}</b> metros we cover.</p>`;
+        `${jk === 'custom' ? 'That salary' : 'That job'} clears the bar in <b>${n} of ${nn}</b> of these cities.</p>`;
     }
     d3.select('#close-answer').html(html);
     const max = Math.max(d.need, wage || 0) * 1.12;
@@ -543,33 +433,6 @@ function closer(metros, byCode) {
   }
   ms.on('change', () => { select(ms.property('value'), 'closer'); render(); });
   js.on('change', render); sal.on('input', render);
-  bus.on('select.closer', code => { ms.property('value', code); render(); });
-  render();
-}
-
-// ---------- Accessible table view ----------
-function dataTable(top50, burden) {
-  const cols = [
-    ['Metro', d => d.short, d => d.short],
-    ['Rent 2015', d => d.a.zori, d => fmtUSD(d.a.zori)], ['Rent 2024', d => d.b.zori, d => fmtUSD(d.b.zori)],
-    ['Rent growth', d => d.rentG, d => fmtSgn(d.rentG)],
-    ['Renter income 2015', d => d.a.income, d => fmtUSD(d.a.income)], ['Renter income 2024', d => d.b.income, d => fmtUSD(d.b.income)],
-    ['Income growth', d => d.incG, d => fmtSgn(d.incG)],
-    ['Burdened 2024', d => (burden[d.cbsa] || {})['2024'], d => fmtPct1((burden[d.cbsa] || {})['2024'])],
-    ['Income needed 2024', d => d.need, d => fmtUSD(d.need)],
-  ];
-  let sortI = 3, asc = false;
-  const table = d3.select('#data-table').append('table');
-  const thead = table.append('thead').append('tr');
-  const tbody = table.append('tbody');
-  thead.selectAll('th').data(cols).join('th').attr('scope', 'col')
-    .append('button').attr('type', 'button').text(c => c[0])
-    .on('click', (ev, c) => { const i = cols.indexOf(c); asc = sortI === i ? !asc : i === 0; sortI = i; render(); });
-  function render() {
-    thead.selectAll('th').attr('aria-sort', (c, i) => i === sortI ? (asc ? 'ascending' : 'descending') : 'none');
-    const rows = top50.slice().sort((a, b) => (asc ? d3.ascending : d3.descending)(cols[sortI][1](a), cols[sortI][1](b)));
-    tbody.selectAll('tr').data(rows, d => d.cbsa).join('tr').order()
-      .selectAll('td').data(d => cols.map(c => c[2](d))).join('td').text(v => v);
-  }
+  bus.on('select.closer', code => { if (CLOSE_CITIES.includes(code)) { ms.property('value', code); render(); } });
   render();
 }
