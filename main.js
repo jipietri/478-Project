@@ -15,7 +15,7 @@ function showTip(ev, html) {
 const hideTip = () => tip.style('opacity', 0);
 // burden categories for the map (Ch.3) and the glyphs (Ch.4b): green → yellow → orange → red as the burden rises
 const GLYPH_BINS = [.48, .52, .56];
-const GLYPH_COLORS = ['#2e9e5b', '#e0b000', '#f07c1b', '#d62f2f'];
+const GLYPH_COLORS = ['#2e9e5b', '#f6d32d', '#f07c1b', '#d62f2f'];
 const GLYPH_LABS = ['Less burdened (< 48%)', 'Moderately (48–52%)', 'Burdened (52–56%)', 'Very burdened (≥ 56%)'];
 const burdenColor = d3.scaleThreshold().domain(GLYPH_BINS).range(GLYPH_COLORS); // shared by the map (Ch.3) and the glyphs (Ch.4b)
 const JOBS = [
