@@ -352,54 +352,6 @@ function morph(data, burden, cbsaTopo, stateTopo) {
 
 // ---------- Chapter 5: jobs vs. income needed ----------
 function jobs(metros, top50, byCode) {
-  const sorted = metros.slice().sort((a, b) => d3.ascending(a.short, b.short));
-  const sel = d3.select('#jobs-metro');
-  sel.selectAll('option').data(sorted).join('option').attr('value', d => d.cbsa).text(d => d.short);
-  sel.property('value', state.selected).on('change', e => { select(e.target.value, 'jobs'); render(); renderGaps(); });
-  const shown = new Set(JOBS.map(j => j.key));
-  const chips = d3.select('#jobs-chips').selectAll('button').data(JOBS).join('button').attr('type', 'button')
-    .attr('class', 'chip').text(j => j.short).attr('aria-pressed', true)
-    .on('click', function (ev, j) {
-      if (shown.has(j.key) && shown.size > 1) shown.delete(j.key); else shown.add(j.key);
-      chips.attr('aria-pressed', j2 => shown.has(j2.key)); render();
-    });
-  const W = 960, rowH = 46, m = { t: 34, r: 150, b: 30, l: 200 };
-  const svg = d3.select('#jobs').append('svg').attr('viewBox', [0, 0, W, m.t + rowH * JOBS.length + m.b]);
-  const x = d3.scaleLinear().range([m.l, W - m.r]);
-  const gx = svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${m.t + rowH * JOBS.length})`);
-  const gGrid = svg.append('g').attr('class', 'grid');
-  const gBars = svg.append('g');
-  const ref = svg.append('g');
-  ref.append('line').attr('class', 'refl').attr('stroke', C.ink).attr('stroke-width', 2).attr('stroke-dasharray', '6 4');
-  ref.append('text').attr('class', 'lbl strong reft').attr('text-anchor', 'middle');
-  function render() {
-    const d = byCode.get(state.selected) || byCode.get('38060');
-    sel.property('value', d.cbsa);
-    const rows = JOBS.filter(j => shown.has(j.key)).map(j => ({ j, v: d.wage[j.key] }));
-    const max = d3.max([d.need, ...rows.map(r => r.v || 0)]);
-    x.domain([0, max * 1.05]).nice();
-    const y = d3.scaleBand().domain(rows.map(r => r.j.key)).range([m.t, m.t + rowH * rows.length]).padding(0.28);
-    const t = svg.transition().duration(600);
-    svg.attr('viewBox', [0, 0, W, m.t + rowH * rows.length + m.b]);
-    gx.attr('transform', `translate(0,${m.t + rowH * rows.length})`).transition(t).call(d3.axisBottom(x).ticks(6).tickFormat(fmtK));
-    gGrid.selectAll('line').data(x.ticks(6)).join('line').attr('y1', m.t - 4).attr('y2', m.t + rowH * rows.length).transition(t).attr('x1', x).attr('x2', x);
-    const row = gBars.selectAll('g.row').data(rows, r => r.j.key).join(enter => {
-      const g = enter.append('g').attr('class', 'row').attr('transform', r => `translate(0,${y(r.j.key)})`);
-      g.append('text').attr('class', 'lbl jl').attr('x', m.l - 10).attr('text-anchor', 'end');
-      g.append('rect').attr('x', m.l).attr('width', 0).attr('rx', 3);
-      g.append('text').attr('class', 'lbl vl');
-      return g;
-    });
-    row.transition(t).attr('transform', r => `translate(0,${y(r.j.key)})`);
-    row.select('.jl').attr('y', y.bandwidth() / 2 + 4).text(r => r.j.label).style('font-size', '13px').attr('fill', C.ink);
-    row.select('rect').attr('height', y.bandwidth()).transition(t)
-      .attr('width', r => r.v ? x(r.v) - m.l : 0).attr('fill', r => r.v >= d.need ? C.down : C.up);
-    row.select('.vl').attr('y', y.bandwidth() / 2 + 4).transition(t).attr('x', r => (r.v ? x(r.v) : m.l) + 8)
-      .text(r => r.v ? `${fmtK1(r.v)} · ${r.v >= d.need ? fmtK1(r.v - d.need) + ' to spare' : fmtK1(d.need - r.v) + ' short'}` : 'not published');
-    ref.select('.refl').transition(t).attr('x1', x(d.need)).attr('x2', x(d.need)).attr('y1', m.t - 12).attr('y2', m.t + rowH * rows.length);
-    ref.select('.reft').transition(t).attr('x', x(d.need)).attr('y', m.t - 18).text(`Needed for typical rent in ${d.short.split(',')[0]}: ${fmtK1(d.need)}`);
-    ref.raise();
-  }
   // ---- diverging gap chart across the top 49
   let gapJob = 'teacher';
   const segs = d3.select('#gap-job').selectAll('button').data(JOBS).join('button').attr('type', 'button')
@@ -427,7 +379,7 @@ function jobs(metros, top50, byCode) {
       g.append('rect').attr('class', 'bar').attr('y', 2).attr('height', G.row - 4).attr('x', gxs(0)).attr('width', 0);
       return g;
     }, update => update, exit => exit.remove());
-    row.on('click', (ev, r) => { select(r.d.cbsa, 'gaps'); render(); renderGaps(); })
+    row.on('click', (ev, r) => { select(r.d.cbsa, 'gaps'); renderGaps(); })
       .on('mousemove', (ev, r) => showTip(ev, `<b>${r.d.name}</b><br><span class="r">${JOBS.find(j => j.key === gapJob).label}: ${fmtUSD(r.d.wage[gapJob])}<br>Needed for typical rent: ${fmtUSD(r.d.need)}<br>${r.gap >= 0 ? fmtUSD(r.gap) + ' to spare' : fmtUSD(-r.gap) + ' short'}</span>`))
       .on('mouseleave', hideTip);
     row.transition(t).attr('transform', r => `translate(0,${yy.get(r.d.cbsa)})`);
@@ -445,8 +397,8 @@ function jobs(metros, top50, byCode) {
          software: 'Software developers can afford every one of them.',
          all: 'Even in the most affordable large markets, the median wage falls short of the income a typical new lease requires.' })[gapJob]);
   }
-  bus.on('select.jobs', () => { render(); renderGaps(); });
-  render(); renderGaps();
+  bus.on('select.jobs', () => renderGaps());
+  renderGaps();
 }
 
 // ---------- Chapter 6: budget treemap ----------
