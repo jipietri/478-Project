@@ -1,4 +1,4 @@
-:root, .viz-root {
+.viz-root {
   color-scheme: dark;
   --surface-1: #1d1d1b;
   --page: #141413;
@@ -130,46 +130,3 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 /* dark theme: the variables live on .viz-root, so set the page and text color here */
 body { background: #141413; }
 .viz-root { color: var(--text-primary); }
-
-/* ---------- book mode (book.js): one page at a time ---------- */
-body { padding-bottom: 76px; }
-.book { position: relative; perspective: 2400px; }
-.book > .page { position: absolute; top: 0; left: 0; right: 0; visibility: hidden; margin: 24px 0; }
-.book > .page:not(.current):not(.under):not(.turn-next):not(.turn-prev) { height: 0; overflow: hidden; padding-top: 0; padding-bottom: 0; border-width: 0; }
-.book > .page.current { position: relative; visibility: visible; }
-.book > .page.under { visibility: visible; }
-.book > .page.turn-next, .book > .page.turn-prev { visibility: visible; z-index: 5; transform-origin: left center;
-  backface-visibility: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
-.book > .page.turn-next { animation: turnNext .75s cubic-bezier(.45,.05,.55,.95) forwards; }
-.book > .page.turn-prev { animation: turnPrev .75s cubic-bezier(.45,.05,.55,.95) both; }
-@keyframes turnNext { from { transform: rotateY(0); } to { transform: rotateY(-105deg); opacity: 0; } }
-@keyframes turnPrev { from { transform: rotateY(-105deg); opacity: 0; } to { transform: rotateY(0); opacity: 1; } }
-.book > .hero { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
-  padding: 72px 56px; min-height: 70vh; display: flex; flex-direction: column; justify-content: center; }
-.book > .hero h1 { font-size: 60px; }
-.book-start { align-self: flex-start; margin-top: 28px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
-  background: var(--text-primary); color: #141413; border: 0; border-radius: 999px; padding: 10px 22px; }
-.book #ch-traj .steps .step { display: none; min-height: 0; }
-.book #ch-traj .steps .step.active { display: flex; animation: stepIn .45s ease both; }
-.book #ch-traj .steps .step p { opacity: 1; }
-.book #ch-traj .scrolly { align-items: center; }
-@keyframes stepIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-.book-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
-  padding: 12px max(16px, calc((100vw - 1040px) / 2 + 24px)); background: rgba(20,20,19,.94);
-  border-top: 1px solid var(--border); backdrop-filter: blur(6px); color: var(--text-primary); }
-.book-nav button { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border-radius: 999px; padding: 8px 18px;
-  border: 1px solid var(--axis); background: #26251f; color: var(--text-primary); white-space: nowrap; }
-.book-nav .bn-next { background: var(--text-primary); color: #141413; border-color: var(--text-primary); }
-.book-nav button:disabled { opacity: .35; cursor: default; }
-.bn-mid { flex: 1; min-width: 0; }
-.bn-label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-.bn-bar { height: 3px; background: var(--grid); border-radius: 2px; margin-top: 6px; overflow: hidden; }
-.bn-bar i { display: block; height: 100%; width: 0; background: var(--focus); transition: width .4s; }
-@media (max-width: 760px) {
-  .book > .hero { padding: 40px 22px; min-height: 60vh; }
-  .book > .hero h1 { font-size: 40px; }
-  .book-nav { gap: 10px; padding: 10px 12px; }
-  .book-nav button { padding: 8px 12px; font-size: 14px; }
-  .book #ch-traj .sticky { position: static; }
-}
-@media (prefers-reduced-motion: reduce) { .book #ch-traj .steps .step.active { animation: none; } }
